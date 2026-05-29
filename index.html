@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Path Modeler — Kulkarni Financial Law</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F0F4F8; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .container { width: 100%; max-width: 680px; }
+  .lpm-header { background: #1B3A5C; color: white; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .lpm-logo { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+  .lpm-logo span { color: #C9A84C; }
+  .lpm-sub { font-size: 12px; color: #A8C8E8; margin-top: 2px; }
+  .lpm-badge { background: #C9A84C; color: #1B3A5C; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px; }
+  .card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .steps { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+  .step-btn { flex: 1; padding: 8px; border: 1px solid #E0E0E0; border-radius: 8px; background: white; color: #888; font-size: 12px; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .step-btn.active { background: #1B3A5C; color: white; border-color: #1B3A5C; }
+  .step-btn.done { border-color: #C9A84C; color: #C9A84C; }
+  .progress-bar { height: 3px; background: #E0E0E0; border-radius: 2px; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; background: #C9A84C; border-radius: 2px; transition: width 0.3s; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .section-label { font-size: 12px; font-weight: 600; color: #888; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.8px; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.25rem; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; color: #555; }
+  .field input, .field select { width: 100%; padding: 9px 11px; border: 1px solid #E0E0E0; border-radius: 8px; background: white; color: #222; font-size: 14px; outline: none; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { border-color: #1B3A5C; }
+  .field-full { grid-column: 1 / -1; }
+  .range-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .range-row label { font-size: 13px; color: #555; min-width: 150px; }
+  .range-row input[type=range] { flex: 1; accent-color: #1B3A5C; }
+  .range-val { font-size: 13px; font-weight: 600; color: #1B3A5C; min-width: 80px; text-align: right; }
+  .goal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+  .goal-chip { padding: 12px 8px; border: 1px solid #E0E0E0; border-radius: 8px; background: white; color: #555; font-size: 12px; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.15s; }
+  .goal-chip i { font-size: 22px; color: #888; }
+  .goal-chip.selected { border-color: #C9A84C; background: #FDF6E3; color: #1B3A5C; }
+  .goal-chip.selected i { color: #C9A84C; }
+  .nav-row { display: flex; justify-content: space-between; margin-top: 1.5rem; }
+  .btn-primary { background: #1B3A5C; color: white; border: none; padding: 10px 22px; border-radius: 8px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-primary:hover { background: #162f4a; }
+  .btn-secondary { background: white; color: #555; border: 1px solid #E0E0E0; padding: 10px 22px; border-radius: 8px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-gold { background: #C9A84C; color: #1B3A5C; border: none; padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-gold:hover { background: #b8963e; }
+  .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .metric-card { background: #F7FAFD; border-radius: 8px; padding: 1rem; }
+  .metric-label { font-size: 12px; color: #888; margin-bottom: 6px; }
+  .metric-val { font-size: 22px; font-weight: 600; color: #1B3A5C; }
+  .metric-sub { font-size: 11px; color: #aaa; margin-top: 3px; }
+  .path-title { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 1rem; }
+  .milestone-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+  .milestone { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: #F7FAFD; border-radius: 8px; border-left: 3px solid #C9A84C; }
+  .milestone-year { font-size: 12px; font-weight: 600; color: #C9A84C; min-width: 55px; }
+  .milestone-text { font-size: 13px; color: #222; font-weight: 500; }
+  .milestone-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .warning-box { background: #FDF6E3; border: 1px solid #C9A84C; border-radius: 8px; padding: 12px 14px; margin-bottom: 1.25rem; font-size: 13px; color: #1B3A5C; display: flex; gap: 10px; align-items: flex-start; }
+  .chart-wrap { margin-bottom: 1.5rem; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 5px; height: 120px; border-bottom: 1px solid #E0E0E0; padding-bottom: 4px; }
+  .bar-group { flex: 1; display: flex; gap: 2px; align-items: flex-end; }
+  .bar { flex: 1; border-radius: 3px 3px 0 0; transition: height 0.5s; min-height: 2px; }
+  .bar.savings { background: #1B3A5C; }
+  .bar.debt { background: #C9A84C; }
+  .chart-labels { display: flex; gap: 5px; margin-top: 6px; }
+  .chart-yr { flex: 1; text-align: center; font-size: 11px; color: #888; }
+  .legend { display: flex; gap: 16px; margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #666; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .advisor-box { background: #1B3A5C; color: white; border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1.5rem; display: flex; gap: 14px; align-items: flex-start; }
+  .advisor-avatar { width: 42px; height: 42px; border-radius: 50%; background: #C9A84C; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #1B3A5C; flex-shrink: 0; }
+  .advisor-msg { font-size: 13px; color: #D6E8F4; line-height: 1.6; }
+  .advisor-name { font-size: 12px; color: #C9A84C; margin-top: 6px; font-weight: 500; }
+  .footer { text-align: center; margin-top: 1.5rem; font-size: 12px; color: #aaa; }
+  .footer a { color: #1B3A5C; text-decoration: none; }
+  @media (max-width: 480px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .goal-grid { grid-template-columns: repeat(2, 1fr); }
+    .result-grid { grid-template-columns: 1fr; }
+    .range-row label { min-width: 110px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="lpm-header">
+    <div>
+      <div class="lpm-logo">Kulkarni <span>Financial Law</span></div>
+      <div class="lpm-sub">Life Path Modeler — Interactive Demo</div>
+    </div>
+    <div class="lpm-badge">Demo</div>
+  </div>
+
+  <div class="card">
+    <div class="steps">
+      <div class="step-btn active" id="s1">1. Profile</div>
+      <div class="step-btn" id="s2">2. Goals</div>
+      <div class="step-btn" id="s3">3. Lifestyle</div>
+      <div class="step-btn" id="s4">4. Your Path</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:25%"></div></div>
+
+    <!-- PANEL 1 -->
+    <div class="panel active" id="panel1">
+      <div class="section-label">Tell us about yourself</div>
+      <div class="field-grid">
+        <div class="field"><label>First name</label><input type="text" id="fname" placeholder="e.g. Jordan"></div>
+        <div class="field"><label>Age</label><input type="number" id="age" value="28" min="18" max="65"></div>
+        <div class="field"><label>Annual income ($)</label><input type="number" id="income" value="55000"></div>
+        <div class="field"><label>Monthly expenses ($)</label><input type="number" id="expenses" value="2800"></div>
+        <div class="field field-full"><label>Current savings ($)</label><input type="number" id="savings" value="4000"></div>
+      </div>
+      <div class="nav-row">
+        <div></div>
+        <button class="btn-primary" onclick="goTo(2)">Next <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- PANEL 2 -->
+    <div class="panel" id="panel2">
+      <div class="section-label">What are your main financial goals?</div>
+      <div class="goal-grid">
+        <div class="goal-chip" onclick="toggleGoal(this,'emergency')"><i class="ti ti-shield-check"></i>Emergency fund</div>
+        <div class="goal-chip" onclick="toggleGoal(this,'house')"><i class="ti ti-home"></i>Buy a home</div>
+        <div class="goal-chip" onclick="toggleGoal(this,'debt')"><i class="ti ti-credit-card"></i>Pay off debt</div>
+        <div class="goal-chip" onclick="toggleGoal(this,'invest')"><i class="ti ti-chart-line"></i>Start investing</div>
+        <div class="goal-chip" onclick="toggleGoal(this,'retire')"><i class="ti ti-beach"></i>Retirement</div>
+        <div class="goal-chip" onclick="toggleGoal(this,'travel')"><i class="ti ti-plane"></i>Travel / experiences</div>
+      </div>
+      <div class="field"><label>Current total debt ($)</label><input type="number" id="debt" value="12000"></div>
+      <div class="nav-row">
+        <button class="btn-secondary" onclick="goTo(1)"><i class="ti ti-arrow-left"></i> Back</button>
+        <button class="btn-primary" onclick="goTo(3)">Next <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- PANEL 3 -->
+    <div class="panel" id="panel3">
+      <div class="section-label">Adjust your lifestyle preferences</div>
+      <div class="range-row">
+        <label>Monthly dining & entertainment</label>
+        <input type="range" min="100" max="1000" step="50" value="300" id="dining" oninput="updateRange(this,'dining-val','$')">
+        <span class="range-val" id="dining-val">$300</span>
+      </div>
+      <div class="range-row">
+        <label>Monthly savings target</label>
+        <input type="range" min="100" max="2000" step="50" value="500" id="savtarget" oninput="updateRange(this,'savtarget-val','$')">
+        <span class="range-val" id="savtarget-val">$500</span>
+      </div>
+      <div class="range-row">
+        <label>Risk tolerance</label>
+        <input type="range" min="1" max="3" step="1" value="2" id="risk" oninput="updateRisk(this)">
+        <span class="range-val" id="risk-val">Moderate</span>
+      </div>
+      <div class="range-row">
+        <label>Extra debt payment/mo</label>
+        <input type="range" min="0" max="1000" step="50" value="200" id="debtpay" oninput="updateRange(this,'debtpay-val','$')">
+        <span class="range-val" id="debtpay-val">$200</span>
+      </div>
+      <div class="nav-row">
+        <button class="btn-secondary" onclick="goTo(2)"><i class="ti ti-arrow-left"></i> Back</button>
+        <button class="btn-gold" onclick="buildPath()">Generate my Life Path <i class="ti ti-sparkles"></i></button>
+      </div>
+    </div>
+
+    <!-- PANEL 4 -->
+    <div class="panel" id="panel4">
+      <div id="results-content"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="https://kulkarnifinanciallaw.com">kulkarnifinanciallaw.com</a> &nbsp;|&nbsp; 704-509-9000 &nbsp;|&nbsp; Charlotte, NC
+  </div>
+</div>
+
+<script>
+let goals = new Set();
+function toggleGoal(el, key) {
+  el.classList.toggle('selected');
+  goals.has(key) ? goals.delete(key) : goals.add(key);
+}
+function goTo(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('panel'+i).classList.toggle('active', i===n);
+    const btn = document.getElementById('s'+i);
+    btn.classList.toggle('active', i===n);
+    if (i < n) btn.classList.add('done'); else btn.classList.remove('done');
+  });
+  document.getElementById('prog').style.width = (n*25)+'%';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function updateRange(el, outId, prefix) {
+  document.getElementById(outId).textContent = prefix + Number(el.value).toLocaleString();
+}
+function updateRisk(el) {
+  document.getElementById('risk-val').textContent = ['','Conservative','Moderate','Aggressive'][el.value];
+}
+function fmtK(n) {
+  return n >= 1000 ? '$' + Math.round(n/1000) + 'k' : '$' + Math.round(n);
+}
+function buildPath() {
+  const name     = document.getElementById('fname').value || 'You';
+  const age      = parseInt(document.getElementById('age').value) || 28;
+  const income   = parseInt(document.getElementById('income').value) || 55000;
+  const expenses = parseInt(document.getElementById('expenses').value) || 2800;
+  const savings  = parseInt(document.getElementById('savings').value) || 4000;
+  const debt     = parseInt(document.getElementById('debt').value) || 0;
+  const savTgt   = parseInt(document.getElementById('savtarget').value) || 500;
+  const debtPay  = parseInt(document.getElementById('debtpay').value) || 200;
+  const risk     = parseInt(document.getElementById('risk').value);
+
+  const monthly   = Math.round(income / 12);
+  const leftover  = monthly - expenses;
+  const monthlyNet = leftover - savTgt - debtPay;
+  const debtFreeMonths = debt > 0 ? Math.ceil(debt / Math.max(debtPay + 50, 1)) : 0;
+  const debtFreeYr = debtFreeMonths > 0 ? age + Math.ceil(debtFreeMonths/12) : null;
+  const emergFund = expenses * 6;
+  const emergMonths = Math.ceil(Math.max(0, emergFund - savings) / Math.max(savTgt, 1));
+  const emergYr = age + Math.ceil(Math.max(0, emergMonths) / 12);
+  const investYr = (debtFreeYr || age) + 1;
+  const riskLabel = ['','Conservative','Moderate','Aggressive'][risk];
+  const retireReturn = [0.05, 0.07, 0.09][risk-1];
+  const retireAmt = income * 10;
+  let pot = savings, yr = 0;
+  while (pot < retireAmt && yr < 45) { pot = pot * (1 + retireReturn/12*12) + savTgt*12; yr++; }
+  const retireYr = age + yr;
+
+  const bars = [];
+  for (let y = 1; y <= 5; y++) {
+    bars.push({
+      yr: age+y,
+      sv: Math.min(savings + savTgt*12*y, emergFund*2.5),
+      db: Math.max(0, debt - debtPay*12*y)
+    });
+  }
+  const maxBar = Math.max(...bars.map(b => Math.max(b.sv, b.db)), 1);
+
+  const milestones = [];
+  milestones.push({ yr: emergYr, title: 'Emergency fund complete', sub: fmtK(emergFund) + ' saved — 6 months of expenses covered' });
+  if (debtFreeYr) milestones.push({ yr: debtFreeYr, title: 'Debt-free', sub: 'All ' + fmtK(debt) + ' paid off at $' + debtPay + '/mo extra' });
+  if (goals.has('invest') || goals.has('retire')) milestones.push({ yr: investYr, title: 'Start investing', sub: riskLabel + ' portfolio — targeting ' + Math.round(retireReturn*100) + '% annual return' });
+  if (goals.has('house')) milestones.push({ yr: investYr+3, title: 'Down payment ready', sub: 'Projected ' + fmtK(savTgt*36) + ' saved for home purchase' });
+  milestones.push({ yr: retireYr, title: 'Retirement target reached', sub: fmtK(retireAmt) + ' projected portfolio value' });
+  milestones.sort((a,b) => a.yr - b.yr);
+
+  const advice = monthlyNet < 0
+    ? `${name}, your current targets are a bit tight. I'd recommend we look at trimming about $${Math.abs(monthlyNet)+100}/month in discretionary spending. We can work through this together at your first check-in.`
+    : `${name}, you have roughly $${Math.max(0,monthlyNet).toLocaleString()} in monthly flexibility. With your ${riskLabel.toLowerCase()} approach, you're on a solid path. Let's review the details together at your first monthly meeting.`;
+
+  const barsHtml = bars.map(b => `
+    <div class="bar-group">
+      <div class="bar savings" style="height:${Math.round(b.sv/maxBar*110)}px" title="Savings: ${fmtK(b.sv)}"></div>
+      <div class="bar debt" style="height:${Math.round(b.db/maxBar*110)}px" title="Debt: ${fmtK(b.db)}"></div>
+    </div>`).join('');
+
+  const labelsHtml = bars.map(b => `<div class="chart-yr">Age ${b.yr}</div>`).join('');
+
+  const milestonesHtml = milestones.map(m => `
+    <div class="milestone">
+      <div class="milestone-year">Age ${m.yr}</div>
+      <div><div class="milestone-text">${m.title}</div><div class="milestone-sub">${m.sub}</div></div>
+    </div>`).join('');
+
+  const warningHtml = monthlyNet < 0
+    ? `<div class="warning-box"><i class="ti ti-alert-triangle" style="font-size:18px;flex-shrink:0;color:#C9A84C"></i><span>Your monthly targets exceed your current surplus. Consider adjusting your savings or debt payment sliders.</span></div>` : '';
+
+  document.getElementById('results-content').innerHTML = `
+    <div class="section-label">${name}'s Life Path — overview</div>
+    <div class="result-grid">
+      <div class="metric-card"><div class="metric-label">Monthly surplus</div><div class="metric-val">${fmtK(Math.max(0,leftover))}</div><div class="metric-sub">after expenses</div></div>
+      <div class="metric-card"><div class="metric-label">Debt-free by</div><div class="metric-val">${debtFreeYr ? 'Age '+debtFreeYr : 'No debt'}</div><div class="metric-sub">${debtFreeMonths > 0 ? debtFreeMonths+' months' : '—'}</div></div>
+      <div class="metric-card"><div class="metric-label">Retire by</div><div class="metric-val">Age ${retireYr}</div><div class="metric-sub">${riskLabel} strategy</div></div>
+    </div>
+    ${warningHtml}
+    <div class="path-title">5-year savings vs. debt projection</div>
+    <div class="chart-wrap">
+      <div class="chart-bars">${barsHtml}</div>
+      <div class="chart-labels">${labelsHtml}</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1B3A5C"></div>Savings</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#C9A84C"></div>Remaining debt</div>
+      </div>
+    </div>
+    <div class="path-title">Your key milestones</div>
+    <div class="milestone-list">${milestonesHtml}</div>
+    <div class="advisor-box">
+      <div class="advisor-avatar">AK</div>
+      <div><div class="advisor-msg">${advice}</div><div class="advisor-name">Akash Kulkarni — your next check-in is scheduled for next month.</div></div>
+    </div>
+    <div class="nav-row" style="margin-top:1.25rem;">
+      <button class="btn-secondary" onclick="goTo(3)"><i class="ti ti-arrow-left"></i> Adjust plan</button>
+      <button class="btn-primary" onclick="alert('In the real app, this would open your secure client portal!')"><i class="ti ti-user"></i> Save my plan</button>
+    </div>`;
+  goTo(4);
+}
+</script>
+</body>
+</html>
